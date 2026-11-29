@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}{{ msg }}{% endblock %}
+{% block content %}
+<div class="centered">
+  <h1>{{ code }}</h1>
+  <p class="muted">{{ msg }}. The request could not be completed.</p>
+  <a class="btn btn-primary" href="{{ url_for('auth.login') }}">Back to the app</a>
+</div>
+{% endblock %}

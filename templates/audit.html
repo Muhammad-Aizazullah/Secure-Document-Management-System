@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% from "icons.html" import icon %}
+{% block title %}Audit log{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Audit log</h1><p>Latest 200 events. Each record is chained to the one before it with an HMAC.</p></div></div>
+
+{% if ok %}
+<div class="status ok" role="status">{{ icon('shield') }}Chain verified. No tampering detected.</div>
+{% else %}
+<div class="status bad" role="alert">{{ icon('alert') }}Tampering detected. First inconsistent record: {{ broken }}</div>
+{% endif %}
+
+{% set bad = ['DENIED','PRIVILEGE','TAMPER','KEYFAIL','CSRFFAIL'] %}
+{% set warn = ['LOGINFAIL','LOCKED','RATELIMIT','UPLOADREJECT','PWCHANGEFAIL'] %}
+<section class="panel">
+  <table class="stack">
+    <thead><tr><th>ID</th><th>Time</th><th>User</th><th>Action</th><th>Document</th><th>Detail</th><th>IP</th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr>
+        <td data-label="ID">{{ r.id }}</td>
+        <td data-label="Time">{{ r.ts|ts }}</td>
+        <td data-label="User">{{ r.userId if r.userId else '-' }}</td>
+        <td data-label="Action"><span class="tag {% if r.action in bad %}bad{% elif r.action in warn %}warn{% endif %}">{{ r.action }}</span></td>
+        <td data-label="Document" class="mono">{{ r.docId if r.docId else '-' }}</td>
+        <td data-label="Detail">{{ r.detail }}</td>
+        <td data-label="IP">{{ r.ip }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="7" class="empty">No events recorded.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Privacy Policy{% endblock %}
+{% block desc %}What Secure Docs stores and what it never records.{% endblock %}
+{% block content %}
+<article class="legal">
+  <h1>Privacy Policy</h1>
+  <p class="muted">Secure Docs is a university prototype. This page explains how it handles data.</p>
+  <h2>What is stored</h2>
+  <p>Your username, a salted PBKDF2-SHA512 hash of your password, your public keys, your private keys in encrypted form, your documents in encrypted form, encrypted file names, document sizes and dates, and sharing records.</p>
+  <h2>Audit records</h2>
+  <p>Security events such as logins, failed logins, uploads, downloads, sharing and denied access are recorded with the user ID, action, document ID, IP address and time. Passwords, private keys, file names and document contents are never written to the log.</p>
+  <h2>Who can see your documents</h2>
+  <p>Only you and the people you share a document with. Administrators can see document IDs, sizes and dates, but not names or contents.</p>
+  <h2>Cookies</h2>
+  <p>One session cookie keeps you logged in. It is not used for tracking, and no third-party scripts or analytics are loaded.</p>
+  <h2>Lost passwords</h2>
+  <p>Your password protects your private keys. If you lose it, your encrypted documents cannot be recovered.</p>
+</article>
+{% endblock %}

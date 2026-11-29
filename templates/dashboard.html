@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% from "icons.html" import icon %}
+{% block title %}Documents{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Documents</h1><p>Files you own and files shared with you.</p></div>
+</div>
+
+<form class="panel upload" method="post" action="{{ url_for('docs.upload') }}" enctype="multipart/form-data">
+  <input type="hidden" name="csrf" value="{{ csrf() }}">
+  <label class="drop" for="file">
+    {{ icon('upload') }}
+    <span class="drop-text"><strong>Choose a file to encrypt</strong><span class="muted">or drop it here. PDF, Word, Excel, PowerPoint, images or text. Up to 5 MB.</span></span>
+    <input id="file" type="file" name="file" required data-max="5242880" data-name-target="file-name">
+  </label>
+  <div class="upload-side">
+    <span id="file-name" class="muted">No file selected</span>
+    <button class="btn btn-primary" type="submit">{{ icon('lock') }}Encrypt and upload</button>
+  </div>
+</form>
+
+<section class="panel" aria-labelledby="list-h">
+  <div class="panel-head"><h2 id="list-h">Your documents</h2><span class="muted">{{ items|length }} {{ 'item' if items|length == 1 else 'items' }}</span></div>
+  <table class="stack">
+    <thead><tr><th>Name</th><th>Owner</th><th>Access</th><th>Size</th><th>Modified</th><th><span class="sr">Actions</span></th></tr></thead>
+    <tbody>
+    {% for d in items %}
+      <tr>
+        <td data-label="Name"><div class="namecell"><span class="ftype">{{ d.ext }}</span><span>{{ d.name }}</span></div></td>
+        <td data-label="Owner">{{ d.owner }}</td>
+        <td data-label="Access"><span><span class="tag {{ d.role }}">{{ d.role }}</span>{% if d.expires %}<span class="sub"><br>until {{ d.expires|ts }}</span>{% endif %}</span></td>
+        <td data-label="Size">{{ d.size|filesize }}</td>
+        <td data-label="Modified">{{ d.modified|ts }}</td>
+        <td class="actions-cell">
+          <div class="row-actions">
+            <a class="btn btn-secondary btn-sm" href="{{ url_for('docs.download', docId=d.id) }}">{{ icon('download') }}Download</a>
+            <details class="menu">
+              <summary class="btn btn-ghost btn-sm" aria-label="More actions for {{ d.name }}">{{ icon('more') }}</summary>
+              <div class="menu-list">
+                <form method="post" action="{{ url_for('docs.verify', docId=d.id) }}">
+                  <input type="hidden" name="csrf" value="{{ csrf() }}">
+                  <button class="menu-item" type="submit">{{ icon('shield') }}Verify integrity</button>
+                </form>
+                {% if d.role in ('editor', 'owner') %}
+                <form method="post" action="{{ url_for('docs.update', docId=d.id) }}" enctype="multipart/form-data" data-autosubmit>
+                  <input type="hidden" name="csrf" value="{{ csrf() }}">
+                  <label class="menu-item">{{ icon('replace') }}Replace file<input type="file" name="file" hidden data-max="5242880"></label>
+                </form>
+                {% endif %}
+                {% if d.role == 'owner' %}
+                <a class="menu-item" href="{{ url_for('docs.share', docId=d.id) }}">{{ icon('share') }}Share</a>
+                <form method="post" action="{{ url_for('docs.delete', docId=d.id) }}" data-confirm="Delete this document permanently?">
+                  <input type="hidden" name="csrf" value="{{ csrf() }}">
+                  <button class="menu-item danger" type="submit">{{ icon('trash') }}Delete</button>
+                </form>
+                {% endif %}
+              </div>
+            </details>
+          </div>
+        </td>
+      </tr>
+    {% else %}
+      <tr><td colspan="6" class="empty">No documents yet. Choose a file above to upload your first one.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

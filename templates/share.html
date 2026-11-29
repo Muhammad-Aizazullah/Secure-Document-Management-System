@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% from "icons.html" import icon %}
+{% block title %}Share document{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Share document</h1><p>{{ name }}</p></div>
+  <a class="btn btn-secondary" href="{{ url_for('docs.dashboard') }}">Back to documents</a>
+</div>
+
+<section class="panel">
+  <div class="panel-head"><h2>Grant access</h2></div>
+  <div class="panel-body">
+    <form method="post" class="form-grid">
+      <input type="hidden" name="csrf" value="{{ csrf() }}">
+      <div class="field"><label for="username">Username</label>
+        <input id="username" name="username" type="text" required pattern="[A-Za-z0-9]{3,20}" title="3 to 20 letters or digits" autocapitalize="none"></div>
+      <div class="field"><label for="role">Role</label>
+        <select id="role" name="role"><option value="viewer">Viewer</option><option value="editor">Editor</option></select></div>
+      <div class="field"><label for="hours">Access lasts (hours)</label>
+        <input id="hours" name="hours" type="number" min="1" max="720" value="168" required></div>
+      <button class="btn btn-primary" type="submit">{{ icon('share') }}Share</button>
+    </form>
+    <p class="hint">Viewers can download. Editors can also replace the file. The longest period is 720 hours (30 days).</p>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="panel-head"><h2>Who has access</h2></div>
+  <table class="stack">
+    <thead><tr><th>User</th><th>Role</th><th>Expires</th><th><span class="sr">Action</span></th></tr></thead>
+    <tbody>
+    {% for s in shares %}
+      <tr>
+        <td data-label="User">{{ s.username }}</td>
+        <td data-label="Role"><span class="tag {{ s.role }}">{{ s.role }}</span></td>
+        <td data-label="Expires">{{ s.expires|ts }}</td>
+        <td class="actions-cell"><div class="row-actions">
+          <form method="post" action="{{ url_for('docs.revoke', docId=docId, userId=s.userId) }}" data-confirm="Revoke access for {{ s.username }}? The document key will be replaced.">
+            <input type="hidden" name="csrf" value="{{ csrf() }}">
+            <button class="btn btn-danger btn-sm" type="submit">Revoke</button>
+          </form></div></td>
+      </tr>
+    {% else %}
+      <tr><td colspan="4" class="empty">This document is not shared with anyone.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <div class="panel-body"><p class="hint" style="margin:0">Revoking access re-encrypts the file with a new key. A copy that was already downloaded cannot be taken back.</p></div>
+</section>
+{% endblock %}

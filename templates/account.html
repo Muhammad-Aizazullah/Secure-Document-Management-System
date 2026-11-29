@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Account{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Account</h1><p>{{ g.user.username }} ({{ g.user.role }}), created {{ g.user.created|ts }}.</p></div></div>
+
+<section class="panel narrow" style="max-width:520px">
+  <div class="panel-head"><h2>Change password</h2></div>
+  <div class="panel-body">
+    <form method="post">
+      <input type="hidden" name="csrf" value="{{ csrf() }}">
+      <div class="field"><label for="old">Current password</label><input id="old" name="old" type="password" required autocomplete="current-password"></div>
+      <div class="field"><label for="new">New password</label><input id="new" name="new" type="password" required minlength="10" maxlength="128" pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9]).{10,128}" title="10 or more characters with upper case, lower case and a digit" autocomplete="new-password"></div>
+      <div class="field"><label for="again">Repeat new password</label><input id="again" name="again" type="password" required autocomplete="new-password"></div>
+      <button class="btn btn-primary" type="submit">Change password</button>
+    </form>
+    <p class="hint">Your private keys are re-encrypted with the new password and all your other sessions are logged out.</p>
+  </div>
+</section>
+{% endblock %}
