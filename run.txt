@@ -9,3 +9,10 @@ flask --app app run
 
 
 python tests/attackTests.py
+
+
+
+
+git add .
+git commit -m "Describe what changed"
+git push
